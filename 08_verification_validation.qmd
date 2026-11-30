@@ -543,6 +543,8 @@ Other possible checks here could include:
 * Correct steady-state predictions with solar radiation and other changes to inputs (possibly changed independently or stepwise)
 * Correct qualitative effects of changes to inputs (more or less radiation, higher or lower substrate temperature or resistance)
 
+### Verification through balance checks
+
 For a quantitative check of energy balance, we can add cumulative heat transfer as a state variable.
 This is done in the `dynmod_pp()` function defined in the same module. 
 The function is copied below as well.
@@ -655,6 +657,56 @@ See huge negative h_renew (J).
 Wrong sign!
 And a flow of 0.1 $\mcbps$ is probably high for a pool that is 10 x 4 x 2 = 80 $\mcb$.
 And do you see how these cumulative transport state variables can be useful?
+With this many different integrated totals, however, the example is probably not the best one for showing how this approach can be used for verification of balances.
+We'll use a simpler example.
+
+Let's modify the coffee cooling model from @sec-solving.
+In this version, the `rates()` function returns a `dQdt` variable in addition to the original `dTdt`.
+The new output `dQdt` is the rate of change in total thermal energy of the coffee/mug system, here calculated from convection.
+The `solve_ivp()` function will integrate it, giving us cumulative heat loss through convection in the output.
+Then we can compare this value to the change in coffee temperature, to check for a programming problem.
+
+```{.python filename="cooling_mods.py"}
+{{< include cooling_mod_ver.py >}}
+```
+
+Let's run it with inputs from @sec-solving.
+
+```{python}
+import cooling_mod_ver as cmv
+from importlib import reload
+
+reload(cmv)
+
+preds = cmv.cool(
+    T_init=80, 
+    T_air=20, 
+    mass=300, 
+    area=0.026, 
+    h=75, 
+    time_range=(0., 60 * 60), 
+    dt = 5 * 60
+)
+
+```
+
+Now our output should have total convective heat loss as well, as a negative value.
+
+```{python}
+print(preds)
+print(preds['conv_loss'])
+```
+
+To check our energy balance, we can compare these values to the apparent energy lost from the system based on temperature change.
+
+```{python}
+print((preds['T_coffee'] - preds['T_coffee'][0]) * 300 * 4.2)
+```
+
+The two look exactly the same, as they should.
+For this simple model the energy balance verification was trivial--we can easily see from the code that the two quantities are directly linked.
+But the same logic and programming can be used in more sophisticated models, for example, 1D models.
+And in other cases, it is useful to predict the transport of mass or heat across a boundary or interface in its own right.
 
 ## Validation
 Validation is about assessing the accuracy of the model by comparison to the real world.
