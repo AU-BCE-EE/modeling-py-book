@@ -666,7 +666,7 @@ The new output `dQdt` is the rate of change in total thermal energy of the coffe
 The `solve_ivp()` function will integrate it, giving us cumulative heat loss through convection in the output.
 Then we can compare this value to the change in coffee temperature, to check for a programming problem.
 
-```{.python filename="cooling_mods.py"}
+```{.python filename="cooling_mod_ver.py"}
 {{< include cooling_mod_ver.py >}}
 ```
 
@@ -694,13 +694,16 @@ Now our output should have total convective heat loss as well, as a negative val
 
 ```{python}
 print(preds)
-print(preds['conv_loss'])
 ```
 
 To check our energy balance, we can compare these values to the apparent energy lost from the system based on temperature change.
 
 ```{python}
 print((preds['T_coffee'] - preds['T_coffee'][0]) * 300 * 4.2)
+```
+
+```{python}
+print( (preds['T_coffee'] - preds['T_coffee'][0]) * 300 * 4.2 - preds['conv_loss'] )
 ```
 
 The two look exactly the same, as they should.

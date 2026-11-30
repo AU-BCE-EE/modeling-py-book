@@ -462,7 +462,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <p>When checking code, you should look for equation completeness and correctness by comparison to your mathematical model, i.e., the model equations, written with pencil and paper or typed out somewhere. Of course, this presumes that the original model formulation and description are accurate. Unit consistency can be checked by entering units above terms in equations right in the model code.</p>
 <p>Let’s work through some examples.</p>
 <p>In the code chunk below, <code>Q_solar</code> is supposed to be the heat flux of solar energy, in units of W. Comments can be used to check units as in the example below, where line 2 has the original model code and line 1 a comment with units:</p>
-<div id="bf71d1c1" class="cell" data-execution_count="1">
+<div id="2e87325d" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#                  m^2 *  W/m^2 -&gt; W</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>        Q_solar <span class="op">=</span> a_top <span class="op">*</span> q_sol             <span class="co"># Solar energy (W)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -774,20 +774,20 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <li>constitutive equations.</li>
 </ol>
 <p>During model formulation for this model we came up with this energy conservation equation:</p>
-<div id="b678a13c" class="cell" data-execution_count="2">
+<div id="8b148792" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>Rate of energy accumulation <span class="op">=</span> solar <span class="op">+</span> air<span class="op">/</span>top <span class="op">+</span> soil<span class="op">/</span>substrate <span class="op">+</span> renewal</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The <code>renewal</code> term is where the external heat comes in. All are in W. In verification, we should compare that original conservation equation to our model code. Here, the code has this:</p>
-<div id="93ea494b" class="cell" data-execution_count="3">
+<div id="aaae1af1" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>        Q_net <span class="op">=</span> Q_solar <span class="op">+</span> Q_top <span class="op">+</span> Q_renew</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Is it OK? No! We are missing energy transfer from soil/substrate. Checking the module code above shows it is actually calculated, just not used. So we can add it:</p>
-<div id="447d743f" class="cell" data-execution_count="4">
+<div id="ca7c2a6c" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>        Q_net <span class="op">=</span> Q_solar <span class="op">+</span> Q_top <span class="op">+</span> Q_sub <span class="op">+</span> Q_renew</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Now for a check of the constitutive equations.</p>
 <p>The code:</p>
-<div id="da724dc8" class="cell" data-execution_count="5">
+<div id="e0b0a46b" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Calculate heat flow (W) through individual pathways</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>        <span class="co"># All are positive for heat flow in (this is arbitrary)</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>        Q_solar <span class="op">=</span> a_top <span class="op">*</span> q_sol                                     <span class="co"># Solar energy</span></span>
@@ -796,7 +796,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        Q_renew <span class="op">=</span> cp <span class="op">*</span> dens <span class="op">*</span> flow_renew <span class="op">*</span> (temp_pool <span class="op">-</span> temp_renew) <span class="co"># Net energy coming in from renewal water</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The checking part follows, where we have copied a single line a few times to think about it in some different ways. The checks included below include two conceptual/qualitative checks on the calculation of heat flow and one to check the direction/sign. This just applies to one of the terms in the GE. Typically, not all of these comments would be left in the model code.</p>
-<div id="ef434958" class="cell" data-execution_count="6">
+<div id="7b9c6a8b" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>        <span class="co">#   CHTS = combined heat transfer coefficient</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>        <span class="co">#        Area *  CHTC *        delta T         -&gt; OK</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        Q_top <span class="op">=</span> a_top <span class="op">*</span> u_top <span class="op">*</span> (temp_air <span class="op">-</span> temp_pool)              <span class="co"># Convection from top</span></span>
@@ -807,13 +807,13 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 </div>
 <p>During actual V &amp; V, we would need to check <em>all</em> equations.</p>
 <p>Now some check of units. But here let’s focus on that same line of code from above as an example. Here we find that the units look OK.</p>
-<div id="1429194d" class="cell" data-execution_count="7">
+<div id="8609ba5a" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#        Overall heat transfer coefficient from the upper water surface (W/m2-K)</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">#               m^2   * W/m2-K  * ----------K---------- -&gt; W  (OK)</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>        Q_top <span class="op">=</span> a_top <span class="op">*</span> u_top   <span class="op">*</span> (temp_air <span class="op">-</span> temp_pool)              <span class="co"># Convection from top (W)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>To be sure that even this single line of code is correct, we have to check that the inputs <code>a_top</code> etc. have the correct units. These should be defined in the docstring. We see:</p>
-<div id="caf1925b" class="cell" data-execution_count="8">
+<div id="cde5ff5b" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>    a_top : <span class="bu">float</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>       Area of pool water surface at the top (m2) </span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    . . . </span>
@@ -825,17 +825,17 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 </div>
 <p>Those three look fine, once we remember that a temperature difference is the same in <span class="math inline">\(\degC\)</span> and K. Now, of course this doc string has no effect on the actual calculations carried out by the model, but it tells the user the units for the inputs. And if everything is correct up/back to here, the rest is up to the user, i.e., the model developer (you, us) have done our part.</p>
 <p>Now the linking equation, starting with a conceptual check.</p>
-<div id="41e9ca28" class="cell" data-execution_count="9">
+<div id="b1a924af" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>  <span class="co"># temp change = energy in / (energy required for 1 K change in 1 kg * mass/vol * vol) -&gt; seems OK</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>        dtemp_dt <span class="op">=</span> Q_net <span class="op">/</span> (cp <span class="op">*</span> dens <span class="op">*</span> vol)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>And unit check.</p>
-<div id="d554e6b4" class="cell" data-execution_count="10">
+<div id="8732f690" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>        <span class="co">#          J/s   / J/K-kg * kg/m3 * m3 -&gt; K/s = deg. C / s (OK)</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>        dtemp_dt <span class="op">=</span> Q_net <span class="op">/</span> (cp    <span class="op">*</span> dens <span class="op">*</span> vol)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Compare to the information in the model function docstring:</p>
-<div id="7a0ebf90" class="cell" data-execution_count="11">
+<div id="edbe6f58" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>    cp : <span class="bu">float</span> </span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>        Specific heat capacity of water (J<span class="op">/</span>kg<span class="op">-</span>K) </span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    dens : <span class="bu">float</span></span>
@@ -846,7 +846,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <section id="verification-with-model-calls" class="level3" data-number="8.1.2">
 <h3 data-number="8.1.2" class="anchored" data-anchor-id="verification-with-model-calls"><span class="header-section-number">8.1.2</span> Verification with model calls</h3>
 <p>Next, let’s look at some model calls.</p>
-<div id="f2b93292" class="cell" data-execution_count="12">
+<div id="fbdc512a" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Packages</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -901,7 +901,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 </div>
 <p>Let’s think about steady-state. Should there be a steady state condition? Sure! Do we see one above? No. Why not?</p>
 <p>How about if we run the model for 10 days?</p>
-<div id="3827b6e5" class="cell" data-execution_count="13">
+<div id="aeb29795" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># And a demo model call</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>pred01 <span class="op">=</span> pm.dynmod(</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    a_top<span class="op">=</span>a_top,</span>
@@ -931,7 +931,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 </div>
 <p>Ah, just a matter of time, right? And does that steady-state (or equilibrium?) temperature match expectations? Yes, because both air and substrate have the same fixed temperature of 10 <span class="math inline">\(\degC\)</span>.</p>
 <p>We have no solar radiation in these scenarios. With the sun shining, the pool water should warm above ambient temperature. But as the water warms above air temperature, it will lose heat at a higher and higher rate, until the fixed rate of heat gain from the sun matches the variable rate of heat loss to air. This is an example of simple positive feedback that leads to a steady state condition. Do we see that behavior? Let’s add 200 <span class="math inline">\(\wpms\)</span> of solar energy, keep environment at 10 <span class="math inline">\(\degC\)</span>, and see.</p>
-<div id="ca251ab0" class="cell" data-execution_count="14">
+<div id="de102010" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>pred02 <span class="op">=</span> pm.dynmod(</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    a_top<span class="op">=</span>a_top,</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    a_wall<span class="op">=</span>a_wall,</span>
@@ -981,7 +981,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <p>As expected? Yes–at least the temperature is a bit above ambient. What about the oscillations? These look like the result of numerical error. We could try different solver algorithms to see if that behavior can be improved.</p>
 <p>When we have access to an analytical, or generally a simpler, version of a model, it is smart to use it for verification. Simpler means easier to implement and verify. Therefore verification errors are less likely in simpler models.</p>
 <p>Here, we do have a simpler, steady-state model, implemented in the <code>ssmod()</code> function. Does the steady-state result from the numerical model (i.e., after a long time) match the steady-state model?</p>
-<div id="fac5192c" class="cell" data-execution_count="15">
+<div id="946a0105" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>pm.ssmod(</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    a_top<span class="op">=</span>a_top,</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    a_wall<span class="op">=</span>a_wall,</span>
@@ -998,7 +998,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <pre><code>11.865671641791046</code></pre>
 </div>
 </div>
-<div id="0e7ead0a" class="cell" data-execution_count="16">
+<div id="bf564a9c" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>pred03[<span class="st">'temp'</span>][<span class="dv">10</span>:]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
 <pre><code>array([12.00247833, 12.00161579, 11.99649143, 11.99975907, 12.00514947,
@@ -1010,7 +1010,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 </div>
 <p>Hmmm, does it? Is there an error in the model?</p>
 <p>Try renewal. If we are interested in steady state, we might just return a few times</p>
-<div id="907e9dc1" class="cell" data-execution_count="17">
+<div id="7e57ae46" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>pm.dynmod(</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    a_top<span class="op">=</span>a_top,</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    a_wall<span class="op">=</span>a_wall,</span>
@@ -1041,7 +1041,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 </div>
 </div>
 <p>Big problem! We get massively negative temperature Let’s dig into this, first with some more model calls Let’s think about how model calls could be used to identify the problem. We can start by trying smaller delta T and shorter time to zoom in on time, in a sense.</p>
-<div id="8dcf1949" class="cell" data-execution_count="18">
+<div id="5d4bbeb4" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>pm.dynmod(</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    a_top<span class="op">=</span>a_top,</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    a_wall<span class="op">=</span>a_wall,</span>
@@ -1090,7 +1090,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 </div>
 <p>Adjust the time a bit if needed (this was already done above). What does that tell us?</p>
 <p>Try <code>breakpoint()</code> to see what is happening. Let’s edit the module like this, adding <code>breakpoint()</code> to a line where we can check the numeric value of <code>Q_renew</code>, and save it.</p>
-<div id="7c43c4c6" class="cell" data-execution_count="19">
+<div id="a4983b6f" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>...</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Define rates function</span></span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> rates(t, temp_pool):</span>
@@ -1118,7 +1118,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <span id="cb25-25"><a href="#cb25-25" aria-hidden="true" tabindex="-1"></a>...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Then we need to reload the module and call the function, like this.</p>
-<div id="057ee797" class="cell" data-execution_count="20">
+<div id="2350d151" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="bu">reload</span>(pm)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>pm.dynmod(</span>
@@ -1143,7 +1143,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>temp_renew</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>In the interactive debugging session, we can check the value of any existing object by typing its name. So let’s see what <code>Q_renew</code> looks like.</p>
-<div id="600190b5" class="cell" data-execution_count="21">
+<div id="a5909bc0" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;</span> pool_mods.py(<span class="dv">94</span>) rates()</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="op">-&gt;</span> Q_net <span class="op">=</span> Q_solar <span class="op">+</span> Q_top <span class="op">+</span> Q_renew</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>(Pdb) Q_renew</span>
@@ -1155,11 +1155,11 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 </div>
 <p>So with a value of <code>temp_renew</code> higher than <code>temp_pool</code>, we get a negative value for <code>Q_renew</code>, while the comment at the top of that block (and the other code) shows that <code>all are positive for heat flow in (this is arbitrary)</code>. So that is a mistake!</p>
 <p>See module code in <code>rates()</code> in the relevant part of the <code>pool_mods.py</code> module.</p>
-<div id="9ff05945" class="cell" data-execution_count="22">
+<div id="15f169af" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>Q_renew <span class="op">=</span> cp <span class="op">*</span> dens <span class="op">*</span> flow_renew <span class="op">*</span> (temp_pool <span class="op">-</span> temp_renew) <span class="co"># Net energy coming in from renewal water</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>It should look like this.</p>
-<div id="2a6965fa" class="cell" data-execution_count="23">
+<div id="35aa3049" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>Q_renew <span class="op">=</span> cp <span class="op">*</span> dens <span class="op">*</span> flow_renew <span class="op">*</span> (temp_renew <span class="op">-</span> temp_pool) <span class="co"># Net energy coming in from renewal water</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>There are many ways that model calls can be used for model verification, but they depend on the specifics of the model. Other possible checks here could include:</p>
@@ -1171,7 +1171,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <section id="verification-through-balance-checks" class="level3" data-number="8.1.3">
 <h3 data-number="8.1.3" class="anchored" data-anchor-id="verification-through-balance-checks"><span class="header-section-number">8.1.3</span> Verification through balance checks</h3>
 <p>For a quantitative check of energy balance, we can add cumulative heat transfer as a state variable. This is done in the <code>dynmod_pp()</code> function defined in the same module. The function is copied below as well.</p>
-<div id="ddec0dd5" class="cell" data-execution_count="24">
+<div id="a3121fde" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define a model with cumulative transport state variables</span></span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="co"># pp is for ++, as in more than the original model :)</span></span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dynmod_pp(</span>
@@ -1251,7 +1251,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <span id="cb30-77"><a href="#cb30-77" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span>(out)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Let’s try this new version</p>
-<div id="3a4af991" class="cell" data-execution_count="25">
+<div id="593f097a" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="bu">reload</span>(pm)</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>pm.dynmod_pp(</span>
@@ -1287,9 +1287,9 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <p>Let’s modify the coffee cooling model from <a href="03_solving.html" class="quarto-xref"><span>Chapter 3</span></a>. In this version, the <code>rates()</code> function returns a <code>dQdt</code> variable in addition to the original <code>dTdt</code>. The new output <code>dQdt</code> is the rate of change in total thermal energy of the coffee/mug system, here calculated from convection. The <code>solve_ivp()</code> function will integrate it, giving us cumulative heat loss through convection in the output. Then we can compare this value to the change in coffee temperature, to check for a programming problem.</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>cooling_mods.py</strong></pre>
+<pre><strong>cooling_mod_ver.py</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="cooling_mods.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="cooling_mod_ver.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="co">File: cooling_mods.py</span></span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="co">Authors: Sasha D. Hafner and Frederik R. Dalby</span></span>
 <span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="co">Course: Modelling 2026</span></span>
@@ -1363,7 +1363,7 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <span id="cb33-72"><a href="#cb33-72" aria-hidden="true" tabindex="-1"></a></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Let’s run it with inputs from <a href="03_solving.html" class="quarto-xref"><span>Chapter 3</span></a>.</p>
-<div id="9404c4af" class="cell" data-execution_count="26">
+<div id="66faabdb" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cooling_mod_ver <span class="im">as</span> cmv</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> importlib <span class="im">import</span> <span class="bu">reload</span></span>
 <span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1380,9 +1380,8 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
 <span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Now our output should have total convective heat loss as well, as a negative value.</p>
-<div id="0282b379" class="cell" data-execution_count="27">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(preds)</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(preds[<span class="st">'conv_loss'</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="d41d0c18" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(preds)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>{'times': array([   0.,  300.,  600.,  900., 1200., 1500., 1800., 2100., 2400.,
        2700., 3000., 3300., 3600.]), 'T_coffee': array([80.        , 57.71095247, 43.70646317, 34.89899625, 29.36796649,
@@ -1390,21 +1389,26 @@ Figure&nbsp;8.1: Where verification and validation fit into the modeling process
        20.57841135, 20.36794731, 20.23128806]), 'conv_loss': array([     0.        , -28084.19988589, -45729.85640339, -56827.26473014,
        -63796.36222124, -68182.77298411, -70930.49328752, -72670.64421619,
        -73749.85227668, -74441.54108892, -74871.20169678, -75136.38639231,
-       -75308.57704697])}
-[     0.         -28084.19988589 -45729.85640339 -56827.26473014
- -63796.36222124 -68182.77298411 -70930.49328752 -72670.64421619
- -73749.85227668 -74441.54108892 -74871.20169678 -75136.38639231
- -75308.57704697]</code></pre>
+       -75308.57704697])}</code></pre>
 </div>
 </div>
 <p>To check our energy balance, we can compare these values to the apparent energy lost from the system based on temperature change.</p>
-<div id="92555ae7" class="cell" data-execution_count="28">
+<div id="531490d7" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((preds[<span class="st">'T_coffee'</span>] <span class="op">-</span> preds[<span class="st">'T_coffee'</span>][<span class="dv">0</span>]) <span class="op">*</span> <span class="dv">300</span> <span class="op">*</span> <span class="fl">4.2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[     0.         -28084.19988589 -45729.85640339 -56827.26473014
  -63796.36222124 -68182.77298411 -70930.49328752 -72670.64421619
  -73749.85227668 -74441.54108892 -74871.20169678 -75136.38639231
  -75308.57704697]</code></pre>
+</div>
+</div>
+<div id="1250d671" class="cell" data-execution_count="29">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>( (preds[<span class="st">'T_coffee'</span>] <span class="op">-</span> preds[<span class="st">'T_coffee'</span>][<span class="dv">0</span>]) <span class="op">*</span> <span class="dv">300</span> <span class="op">*</span> <span class="fl">4.2</span> <span class="op">-</span> preds[<span class="st">'conv_loss'</span>] )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[ 0.00000000e+00  0.00000000e+00  0.00000000e+00  0.00000000e+00
+ -7.27595761e-12 -1.45519152e-11 -1.45519152e-11 -1.45519152e-11
+ -1.45519152e-11  0.00000000e+00 -1.45519152e-11  0.00000000e+00
+  0.00000000e+00]</code></pre>
 </div>
 </div>
 <p>The two look exactly the same, as they should. For this simple model the energy balance verification was trivial–we can easily see from the code that the two quantities are directly linked. But the same logic and programming can be used in more sophisticated models, for example, 1D models. And in other cases, it is useful to predict the transport of mass or heat across a boundary or interface in its own right.</p>
@@ -1514,100 +1518,100 @@ Figure&nbsp;8.6: The same demonstration of model fit as in <a href="#fig-fit-sta
 <div class="code-with-filename-file">
 <pre><strong>mod_fit.py</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39" data-filename="mod_fit.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="co">Course: Modelling 2026</span></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="co">File name: mod_fit.py</span></span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="co">Author: Sasha D. Hafner</span></span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a><span class="co">Description:</span></span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a><span class="co">    This module defines some functions for model fit statistics.</span></span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a><span class="co">Usage:</span></span>
-<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a><span class="co">    See the melt_demo.py file for examples.</span></span>
-<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
-<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nse(obs, pred):</span>
-<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>    <span class="co">""" </span></span>
-<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a><span class="co">    Nash-Sutcliffe model efficiency. </span></span>
-<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
-<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
-<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a><span class="co">    obs : array</span></span>
-<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a><span class="co">        Observed (measured) values of response variable for particular </span></span>
-<span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc. </span></span>
-<span id="cb39-24"><a href="#cb39-24" aria-hidden="true" tabindex="-1"></a><span class="co">    pred : array</span></span>
-<span id="cb39-25"><a href="#cb39-25" aria-hidden="true" tabindex="-1"></a><span class="co">        Model predictions for same response variable as `obs` for same</span></span>
-<span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc.</span></span>
-<span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
-<span id="cb39-29"><a href="#cb39-29" aria-hidden="true" tabindex="-1"></a><span class="co">    _______</span></span>
-<span id="cb39-30"><a href="#cb39-30" aria-hidden="true" tabindex="-1"></a><span class="co">    float </span></span>
-<span id="cb39-31"><a href="#cb39-31" aria-hidden="true" tabindex="-1"></a><span class="co">        Value of Nash-Sutcliffe model efficiency. </span></span>
-<span id="cb39-32"><a href="#cb39-32" aria-hidden="true" tabindex="-1"></a><span class="co">        </span></span>
-<span id="cb39-33"><a href="#cb39-33" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
-<span id="cb39-34"><a href="#cb39-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span> <span class="op">-</span> np.<span class="bu">sum</span>((pred <span class="op">-</span> obs)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> np.<span class="bu">sum</span>((obs <span class="op">-</span> np.mean(obs))<span class="op">**</span><span class="dv">2</span>)</span>
-<span id="cb39-35"><a href="#cb39-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-36"><a href="#cb39-36" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rmse(obs, pred):</span>
-<span id="cb39-37"><a href="#cb39-37" aria-hidden="true" tabindex="-1"></a>    <span class="co">""" </span></span>
-<span id="cb39-38"><a href="#cb39-38" aria-hidden="true" tabindex="-1"></a><span class="co">    Root mean square error (often abbreviated RMSE). </span></span>
-<span id="cb39-39"><a href="#cb39-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-40"><a href="#cb39-40" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
-<span id="cb39-41"><a href="#cb39-41" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
-<span id="cb39-42"><a href="#cb39-42" aria-hidden="true" tabindex="-1"></a><span class="co">    obs : array</span></span>
-<span id="cb39-43"><a href="#cb39-43" aria-hidden="true" tabindex="-1"></a><span class="co">        Observed (measured) values of response variable for particular </span></span>
-<span id="cb39-44"><a href="#cb39-44" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc. </span></span>
-<span id="cb39-45"><a href="#cb39-45" aria-hidden="true" tabindex="-1"></a><span class="co">    pred : array</span></span>
-<span id="cb39-46"><a href="#cb39-46" aria-hidden="true" tabindex="-1"></a><span class="co">        Model predictions for same response variable as `obs` for same</span></span>
-<span id="cb39-47"><a href="#cb39-47" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc.</span></span>
-<span id="cb39-48"><a href="#cb39-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-49"><a href="#cb39-49" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
-<span id="cb39-50"><a href="#cb39-50" aria-hidden="true" tabindex="-1"></a><span class="co">    _______</span></span>
-<span id="cb39-51"><a href="#cb39-51" aria-hidden="true" tabindex="-1"></a><span class="co">    float </span></span>
-<span id="cb39-52"><a href="#cb39-52" aria-hidden="true" tabindex="-1"></a><span class="co">        Value of RMSE. </span></span>
-<span id="cb39-53"><a href="#cb39-53" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
-<span id="cb39-54"><a href="#cb39-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(np.mean((pred <span class="op">-</span> obs)<span class="op">**</span><span class="dv">2</span>))</span>
-<span id="cb39-55"><a href="#cb39-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-56"><a href="#cb39-56" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mae(obs, pred):</span>
-<span id="cb39-57"><a href="#cb39-57" aria-hidden="true" tabindex="-1"></a>    <span class="co">""" </span></span>
-<span id="cb39-58"><a href="#cb39-58" aria-hidden="true" tabindex="-1"></a><span class="co">    Mean absolute error (often abbreviated MAE). </span></span>
-<span id="cb39-59"><a href="#cb39-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-60"><a href="#cb39-60" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
-<span id="cb39-61"><a href="#cb39-61" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
-<span id="cb39-62"><a href="#cb39-62" aria-hidden="true" tabindex="-1"></a><span class="co">    obs : array</span></span>
-<span id="cb39-63"><a href="#cb39-63" aria-hidden="true" tabindex="-1"></a><span class="co">        Observed (measured) values of response variable for particular </span></span>
-<span id="cb39-64"><a href="#cb39-64" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc. </span></span>
-<span id="cb39-65"><a href="#cb39-65" aria-hidden="true" tabindex="-1"></a><span class="co">    pred : array</span></span>
-<span id="cb39-66"><a href="#cb39-66" aria-hidden="true" tabindex="-1"></a><span class="co">        Model predictions for same response variable as `obs` for same</span></span>
-<span id="cb39-67"><a href="#cb39-67" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc.</span></span>
-<span id="cb39-68"><a href="#cb39-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-69"><a href="#cb39-69" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
-<span id="cb39-70"><a href="#cb39-70" aria-hidden="true" tabindex="-1"></a><span class="co">    _______</span></span>
-<span id="cb39-71"><a href="#cb39-71" aria-hidden="true" tabindex="-1"></a><span class="co">    float </span></span>
-<span id="cb39-72"><a href="#cb39-72" aria-hidden="true" tabindex="-1"></a><span class="co">        Value of MAE. </span></span>
-<span id="cb39-73"><a href="#cb39-73" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
-<span id="cb39-74"><a href="#cb39-74" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(np.<span class="bu">abs</span>(pred <span class="op">-</span> obs))</span>
-<span id="cb39-75"><a href="#cb39-75" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-76"><a href="#cb39-76" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mbe(obs, pred):</span>
-<span id="cb39-77"><a href="#cb39-77" aria-hidden="true" tabindex="-1"></a>    <span class="co">""" </span></span>
-<span id="cb39-78"><a href="#cb39-78" aria-hidden="true" tabindex="-1"></a><span class="co">    Mean bias error (often abbreviated MBE).</span></span>
-<span id="cb39-79"><a href="#cb39-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-80"><a href="#cb39-80" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
-<span id="cb39-81"><a href="#cb39-81" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
-<span id="cb39-82"><a href="#cb39-82" aria-hidden="true" tabindex="-1"></a><span class="co">    obs : array</span></span>
-<span id="cb39-83"><a href="#cb39-83" aria-hidden="true" tabindex="-1"></a><span class="co">        Observed (measured) values of response variable for particular </span></span>
-<span id="cb39-84"><a href="#cb39-84" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc. </span></span>
-<span id="cb39-85"><a href="#cb39-85" aria-hidden="true" tabindex="-1"></a><span class="co">    pred : array</span></span>
-<span id="cb39-86"><a href="#cb39-86" aria-hidden="true" tabindex="-1"></a><span class="co">        Model predictions for same response variable as `obs` for same</span></span>
-<span id="cb39-87"><a href="#cb39-87" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc.</span></span>
-<span id="cb39-88"><a href="#cb39-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb39-89"><a href="#cb39-89" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
-<span id="cb39-90"><a href="#cb39-90" aria-hidden="true" tabindex="-1"></a><span class="co">    _______</span></span>
-<span id="cb39-91"><a href="#cb39-91" aria-hidden="true" tabindex="-1"></a><span class="co">    float </span></span>
-<span id="cb39-92"><a href="#cb39-92" aria-hidden="true" tabindex="-1"></a><span class="co">        Value of MAE. </span></span>
-<span id="cb39-93"><a href="#cb39-93" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
-<span id="cb39-94"><a href="#cb39-94" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(pred <span class="op">-</span> obs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41" data-filename="mod_fit.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="co">Course: Modelling 2026</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="co">File name: mod_fit.py</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="co">Author: Sasha D. Hafner</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="co">Description:</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="co">    This module defines some functions for model fit statistics.</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a><span class="co">Usage:</span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a><span class="co">    See the melt_demo.py file for examples.</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nse(obs, pred):</span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>    <span class="co">""" </span></span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a><span class="co">    Nash-Sutcliffe model efficiency. </span></span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
+<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a><span class="co">    obs : array</span></span>
+<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a><span class="co">        Observed (measured) values of response variable for particular </span></span>
+<span id="cb41-23"><a href="#cb41-23" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc. </span></span>
+<span id="cb41-24"><a href="#cb41-24" aria-hidden="true" tabindex="-1"></a><span class="co">    pred : array</span></span>
+<span id="cb41-25"><a href="#cb41-25" aria-hidden="true" tabindex="-1"></a><span class="co">        Model predictions for same response variable as `obs` for same</span></span>
+<span id="cb41-26"><a href="#cb41-26" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc.</span></span>
+<span id="cb41-27"><a href="#cb41-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-28"><a href="#cb41-28" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb41-29"><a href="#cb41-29" aria-hidden="true" tabindex="-1"></a><span class="co">    _______</span></span>
+<span id="cb41-30"><a href="#cb41-30" aria-hidden="true" tabindex="-1"></a><span class="co">    float </span></span>
+<span id="cb41-31"><a href="#cb41-31" aria-hidden="true" tabindex="-1"></a><span class="co">        Value of Nash-Sutcliffe model efficiency. </span></span>
+<span id="cb41-32"><a href="#cb41-32" aria-hidden="true" tabindex="-1"></a><span class="co">        </span></span>
+<span id="cb41-33"><a href="#cb41-33" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb41-34"><a href="#cb41-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span> <span class="op">-</span> np.<span class="bu">sum</span>((pred <span class="op">-</span> obs)<span class="op">**</span><span class="dv">2</span>) <span class="op">/</span> np.<span class="bu">sum</span>((obs <span class="op">-</span> np.mean(obs))<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb41-35"><a href="#cb41-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-36"><a href="#cb41-36" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rmse(obs, pred):</span>
+<span id="cb41-37"><a href="#cb41-37" aria-hidden="true" tabindex="-1"></a>    <span class="co">""" </span></span>
+<span id="cb41-38"><a href="#cb41-38" aria-hidden="true" tabindex="-1"></a><span class="co">    Root mean square error (often abbreviated RMSE). </span></span>
+<span id="cb41-39"><a href="#cb41-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-40"><a href="#cb41-40" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb41-41"><a href="#cb41-41" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
+<span id="cb41-42"><a href="#cb41-42" aria-hidden="true" tabindex="-1"></a><span class="co">    obs : array</span></span>
+<span id="cb41-43"><a href="#cb41-43" aria-hidden="true" tabindex="-1"></a><span class="co">        Observed (measured) values of response variable for particular </span></span>
+<span id="cb41-44"><a href="#cb41-44" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc. </span></span>
+<span id="cb41-45"><a href="#cb41-45" aria-hidden="true" tabindex="-1"></a><span class="co">    pred : array</span></span>
+<span id="cb41-46"><a href="#cb41-46" aria-hidden="true" tabindex="-1"></a><span class="co">        Model predictions for same response variable as `obs` for same</span></span>
+<span id="cb41-47"><a href="#cb41-47" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc.</span></span>
+<span id="cb41-48"><a href="#cb41-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-49"><a href="#cb41-49" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb41-50"><a href="#cb41-50" aria-hidden="true" tabindex="-1"></a><span class="co">    _______</span></span>
+<span id="cb41-51"><a href="#cb41-51" aria-hidden="true" tabindex="-1"></a><span class="co">    float </span></span>
+<span id="cb41-52"><a href="#cb41-52" aria-hidden="true" tabindex="-1"></a><span class="co">        Value of RMSE. </span></span>
+<span id="cb41-53"><a href="#cb41-53" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb41-54"><a href="#cb41-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(np.mean((pred <span class="op">-</span> obs)<span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb41-55"><a href="#cb41-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-56"><a href="#cb41-56" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mae(obs, pred):</span>
+<span id="cb41-57"><a href="#cb41-57" aria-hidden="true" tabindex="-1"></a>    <span class="co">""" </span></span>
+<span id="cb41-58"><a href="#cb41-58" aria-hidden="true" tabindex="-1"></a><span class="co">    Mean absolute error (often abbreviated MAE). </span></span>
+<span id="cb41-59"><a href="#cb41-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-60"><a href="#cb41-60" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb41-61"><a href="#cb41-61" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
+<span id="cb41-62"><a href="#cb41-62" aria-hidden="true" tabindex="-1"></a><span class="co">    obs : array</span></span>
+<span id="cb41-63"><a href="#cb41-63" aria-hidden="true" tabindex="-1"></a><span class="co">        Observed (measured) values of response variable for particular </span></span>
+<span id="cb41-64"><a href="#cb41-64" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc. </span></span>
+<span id="cb41-65"><a href="#cb41-65" aria-hidden="true" tabindex="-1"></a><span class="co">    pred : array</span></span>
+<span id="cb41-66"><a href="#cb41-66" aria-hidden="true" tabindex="-1"></a><span class="co">        Model predictions for same response variable as `obs` for same</span></span>
+<span id="cb41-67"><a href="#cb41-67" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc.</span></span>
+<span id="cb41-68"><a href="#cb41-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-69"><a href="#cb41-69" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb41-70"><a href="#cb41-70" aria-hidden="true" tabindex="-1"></a><span class="co">    _______</span></span>
+<span id="cb41-71"><a href="#cb41-71" aria-hidden="true" tabindex="-1"></a><span class="co">    float </span></span>
+<span id="cb41-72"><a href="#cb41-72" aria-hidden="true" tabindex="-1"></a><span class="co">        Value of MAE. </span></span>
+<span id="cb41-73"><a href="#cb41-73" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb41-74"><a href="#cb41-74" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(np.<span class="bu">abs</span>(pred <span class="op">-</span> obs))</span>
+<span id="cb41-75"><a href="#cb41-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-76"><a href="#cb41-76" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mbe(obs, pred):</span>
+<span id="cb41-77"><a href="#cb41-77" aria-hidden="true" tabindex="-1"></a>    <span class="co">""" </span></span>
+<span id="cb41-78"><a href="#cb41-78" aria-hidden="true" tabindex="-1"></a><span class="co">    Mean bias error (often abbreviated MBE).</span></span>
+<span id="cb41-79"><a href="#cb41-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-80"><a href="#cb41-80" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb41-81"><a href="#cb41-81" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
+<span id="cb41-82"><a href="#cb41-82" aria-hidden="true" tabindex="-1"></a><span class="co">    obs : array</span></span>
+<span id="cb41-83"><a href="#cb41-83" aria-hidden="true" tabindex="-1"></a><span class="co">        Observed (measured) values of response variable for particular </span></span>
+<span id="cb41-84"><a href="#cb41-84" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc. </span></span>
+<span id="cb41-85"><a href="#cb41-85" aria-hidden="true" tabindex="-1"></a><span class="co">    pred : array</span></span>
+<span id="cb41-86"><a href="#cb41-86" aria-hidden="true" tabindex="-1"></a><span class="co">        Model predictions for same response variable as `obs` for same</span></span>
+<span id="cb41-87"><a href="#cb41-87" aria-hidden="true" tabindex="-1"></a><span class="co">        times etc.</span></span>
+<span id="cb41-88"><a href="#cb41-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-89"><a href="#cb41-89" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb41-90"><a href="#cb41-90" aria-hidden="true" tabindex="-1"></a><span class="co">    _______</span></span>
+<span id="cb41-91"><a href="#cb41-91" aria-hidden="true" tabindex="-1"></a><span class="co">    float </span></span>
+<span id="cb41-92"><a href="#cb41-92" aria-hidden="true" tabindex="-1"></a><span class="co">        Value of MAE. </span></span>
+<span id="cb41-93"><a href="#cb41-93" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb41-94"><a href="#cb41-94" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(pred <span class="op">-</span> obs)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 </section>
